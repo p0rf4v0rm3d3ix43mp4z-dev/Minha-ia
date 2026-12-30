@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estúdio de Jogos IA</title>
+<meta name="claude:search" content="Um criador de jogos com IA em português. A pessoa descreve uma ideia, vários agentes planejam e programam um jogo, que roda na própria página e pode ser ajustado.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f5ff;--card:#fff;--ink:#17152f;--soft:#625f86;--hi:#5a3df0;--hi2:#d6409f;--line:#e2dff7;--glow:#5a3df02e;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0d22;--card:#1a1735;--ink:#f3f1ff;--soft:#a7a3cc;--hi:#7a5cff;--hi2:#e0529f;--line:#2e2a55;--glow:#7a5cff4d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f0d22;--card:#1a1735;--ink:#f3f1ff;--soft:#a7a3cc;--hi:#7a5cff;--hi2:#e0529f;--line:#2e2a55;--glow:#7a5cff4d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(600px 360px at 50% 0,var(--glow),transparent) var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
+#tokens{font-size:.8rem;font-weight:600;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;text-align:right}
+.orb{width:84px;height:84px;margin:30px auto 14px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,var(--hi) 42%,var(--hi2));box-shadow:0 10px 45px var(--glow),0 0 0 10px var(--glow)}
+h1{text-align:center;font-size:2rem;line-height:1.1;margin:22px 0 6px;font-weight:800}
+.sub{text-align:center;color:var(--soft);margin:0 0 18px}
+.composer{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:12px;box-shadow:0 12px 32px var(--glow)}
+textarea{width:100%;min-height:80px;padding:6px;border:0;background:transparent;color:var(--ink);font:inherit;resize:vertical}
+#change{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+button{font:600 1rem 'Bricolage Grotesque',system-ui,sans-serif;background:linear-gradient(100deg,var(--hi),var(--hi2));color:#fff;border:0;border-radius:99px;padding:13px;width:100%;margin-top:8px;cursor:pointer}
+button:disabled{opacity:.5}
+button:focus-visible,textarea:focus-visible,label:focus-within{outline:2px solid var(--hi);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}
+.chips button{width:auto;margin:0;padding:7px 14px;font-size:.85rem;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+h2{font-size:1rem;margin:24px 0 8px}
+.team{display:flex;flex-wrap:wrap;gap:8px}
+.team label{border:1px solid var(--line);border-radius:99px;padding:7px 14px;background:var(--card);font-size:.9rem;cursor:pointer}
+.team input{position:absolute;opacity:0}
+.team label:has(:checked){border-color:var(--hi);background:var(--glow);font-weight:600}
+.team label:has(:checked)::before{content:"✓ "}
+#status{color:var(--soft);text-align:center;margin:10px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:8px}
+summary{font-weight:600}
+pre{white-space:pre-wrap;font:inherit;font-size:.9rem;color:var(--soft)}
+iframe{width:100%;height:520px;border:1px solid var(--line);border-radius:24px;background:#000;margin-top:14px;box-shadow:0 12px 40px var(--glow)}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:8px;color:var(--soft);font-size:.9rem}
+.plan b{display:block;color:var(--ink);font-size:1.15rem}
+.plan.pro{border:2px solid var(--hi);box-shadow:0 8px 28px var(--glow)}
+[hidden]{display:none!important}
+nav{display:flex;gap:4px;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px}
+nav button{margin:0;padding:8px 2px;font-size:.85rem;background:transparent;color:var(--soft)}
+nav button[aria-current="page"]{background:var(--hi);color:#fff}
+.item{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;text-align:left;padding:14px 16px}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 14px;margin:0 24px 8px 0}
+.msg.me{background:var(--hi);color:#fff;margin:0 0 8px 24px}
+</style>
+</head>
+<body>
+<main>
+<header><span>Estúdio de Jogos IA</span><span id="tokens"></span></header>
+<nav><button data-v="criar" aria-current="page">Criar</button><button data-v="chat">Chat</button><button data-v="conversas">Conversas</button><button data-v="conectores">Conectores</button><button data-v="planos">Planos</button></nav>
+<section id="v-criar">
+<div class="orb" aria-hidden="true"></div>
+<h1>Que jogo vamos criar hoje?</h1>
+<p class="sub">Conte a ideia e sua equipe de agentes monta o jogo.</p>
+<div class="composer">
+<textarea id="idea" aria-label="Ideia do jogo" placeholder="Descreva seu jogo…"></textarea>
+<button id="go">Criar meu jogo</button>
+</div>
+<div class="chips">
+<button type="button" data-i="Corrida de moto desviando do trânsito">Corrida de moto</button>
+<button type="button" data-i="Rally em estrada de terra com curvas e derrapagem">Rally</button>
+<button type="button" data-i="Nave que desvia de asteroides e coleta cristais">Nave espacial</button>
+</div>
+<h2>Sua equipe</h2>
+<div class="team" id="team"></div>
+<p id="status" role="status" style="margin-top:10px"></p>
+<div id="log"></div>
+<div id="play" hidden>
+<iframe id="frame" title="Seu jogo" sandbox="allow-scripts"></iframe>
+<button id="bug" hidden>Corrigir o erro encontrado</button>
+<textarea id="change" aria-label="O que mudar" placeholder="O que mudar? Ex.: deixa mais fácil e coloca moedas" style="margin-top:12px"></textarea>
+<button id="fix">Ajustar o jogo</button>
+</div>
+</section>
+<section id="v-chat" hidden><h2>Chat</h2><div id="msgs" aria-live="polite"></div>
+<div class="composer"><textarea id="ask" aria-label="Sua mensagem" placeholder="Pergunte qualquer coisa…"></textarea><button id="send">Enviar</button></div></section>
+<section id="v-conversas" hidden><h2>Suas conversas</h2><div id="hist"></div></section>
+<section id="v-conectores" hidden><h2>Conectores</h2>
+<div class="plan"><b>Google Drive</b>Guardar seus jogos. Em breve.</div>
+<div class="plan"><b>GitHub</b>Salvar o código. Em breve.</div>
+<div class="plan"><b>Conta Google</b>Entrar no app. Em breve.</div></section>
+<section id="v-planos" hidden><h2>Planos</h2>
+<div class="plan"><b>Grátis</b>10 fichas e jogos simples.</div>
+<div class="plan pro"><b>Pro: R$ 40 por mês</b>Em breve: 100 fichas, visual mais realista, pagamento por Pix ou cartão.</div>
+<div class="plan"><b>Desenvolvedor</b>Tudo do Pro, sem limite de fichas e sem pagar.<input id="devcode" type="password" aria-label="Código de desenvolvedor" placeholder="Seu código" style="width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink)"><button id="devgo">Entrar como desenvolvedor</button><span id="devmsg"></span></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const AGENTS={
+"Game designer":"Defina objetivo, controles por toque, pontuação e como a dificuldade sobe.",
+"Artista":"Defina paleta de cores e como desenhar cada elemento com formas no canvas.",
+"Level designer":"Defina fases, obstáculos, inimigos e ritmo.",
+"Sonoplasta":"Defina efeitos sonoros simples feitos com WebAudio.",
+"Roteirista":"Defina nome do jogo, tema e textos curtos."};
+Object.keys(AGENTS).forEach((n,i)=>{
+ const l=document.createElement('label'),c=document.createElement('input');
+ c.type='checkbox';c.value=n;c.checked=i<3;l.append(c,' '+n);$('team').append(l)});
+let sample,code='',error='';
+const LIMIT=10;let dev=false,used=0;
+try{used=+localStorage.getItem('fichas')||0}catch(e){}
+const paint=()=>$('tokens').textContent=dev?'Desenvolvedor: Pro de graça, fichas ilimitadas':'Fichas restantes: '+Math.max(0,LIMIT-used);
+document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>$('idea').value=b.dataset.i);
+let title='';
+const load=()=>{try{return JSON.parse(localStorage.getItem('conversas'))||[]}catch(e){return[]}};
+function tab(v){document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===v;on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');$('v-'+b.dataset.v).hidden=!on})}
+function list(){const box=$('hist'),l=load();box.textContent=l.length?'':'Nenhuma conversa ainda. Crie um jogo e ele aparece aqui.';
+ l.forEach(g=>{const b=document.createElement('button');b.className='item';b.textContent=g.t;b.onclick=()=>{title=g.t;show(g.h);tab('criar')};box.append(b)})}
+function save(){try{localStorage.setItem('conversas',JSON.stringify([{t:title||'Meu jogo',h:code},...load()].slice(0,10)))}catch(e){}list()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.v));
+list();
+const talk=[];
+function bubble(t,me){const d=document.createElement('div');d.className=me?'msg me':'msg';d.textContent=t;$('msgs').append(d);return d}
+$('send').onclick=async()=>{const q=$('ask').value.trim();if(!q)return;
+ $('send').disabled=true;$('ask').value='';bubble(q,true);const out=bubble('Pensando…');
+ talk.push({role:'user',content:q});
+ try{await ready;if(!sample)throw 0;
+  const intro={role:'user',content:'Você é o assistente do app Estúdio de Jogos IA. Responda em português, claro e sem markdown.'};
+  const r=await sample([intro,{role:'assistant',content:'Combinado.'},...talk.slice(-19)],{cache:false,onText:({text})=>out.textContent=text});
+  out.textContent=r.text;talk.push({role:'assistant',content:r.text})
+ }catch(e){talk.pop();$('ask').value=q;out.textContent='Não consegui responder. Tente de novo.'}
+ $('send').disabled=false};
+const ready=Promise.resolve();
+sample=async(input,o={})=>{
+ const messages=typeof input==='string'?[{role:'user',content:input}]:input;
+ const res=await fetch('/api/ia',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages})});
+ if(!res.ok)throw{code:res.status===429?'rate_limited':'erro '+res.status};
+ const rd=res.body.getReader(),dec=new TextDecoder();let buf='',text='',fim;
+ for(;;){let p;try{p=await rd.read()}catch(e){break}if(p.done)break;
+  buf+=dec.decode(p.value,{stream:true});const ls=buf.split('\n');buf=ls.pop();
+  for(const l of ls){if(!l.startsWith('data:'))continue;const c=JSON.parse(l.slice(5)).candidates?.[0];
+   text+=(c?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');fim=c?.finishReason||fim;o.onText?.({text})}}
+ if(!text)throw{code:'resposta vazia'};
+ return{text,truncated:fim!=='STOP'}};
+async function entrar(code){try{const r=await fetch('/api/ia',{method:'POST',body:JSON.stringify({code})});dev=(await r.json()).dev;
+ if(dev)localStorage.setItem('devcode',code);paint();return dev}catch(e){return false}}
+$('devgo').onclick=async()=>{$('devmsg').textContent=await entrar($('devcode').value)?'Modo desenvolvedor ativado.':'Código não aceito.'};
+try{const c=localStorage.getItem('devcode');if(c)entrar(c)}catch(e){}
+paint();
+function card(name){
+ const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('pre');
+ s.textContent=name+': trabalhando…';d.append(s,p);$('log').append(d);
+ return{done(t){s.textContent=name+': pronto';p.textContent=t},fail(){s.textContent=name+': falhou'}}}
+async function run(name,prompt,opts){
+ const c=card(name);
+ try{const r=await sample(prompt,{cache:false,...opts});c.done(r.text);return r}catch(e){c.fail();throw e}}
+function show(html){
+ code=html;error='';$('bug').hidden=true;$('play').hidden=false;
+ const catcher='<script>onerror=function(m){parent.postMessage({gameError:String(m)},"*")}<\/script>';
+ $('frame').srcdoc=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+catcher):catcher+html;
+ try{localStorage.setItem('jogo',html)}catch(e){}}
+addEventListener('message',e=>{if(e.source===$('frame').contentWindow&&e.data&&e.data.gameError){error=e.data.gameError;$('bug').hidden=false}});
+const RULES='Responda SOMENTE com um arquivo HTML completo, sem explicações. Jogo em português, um único arquivo, canvas, sem bibliotecas nem imagens externas, controles por toque e teclado, tela inicial e botão de reiniciar, cabe numa tela de celular. Código compacto, no máximo 200 linhas. Não use localStorage, alert nem confirm.';
+async function program(name,prompt){
+ const ask=prompt+'\n'+RULES+(dev?' Plano Pro: visual caprichado, com gradientes, sombras, partículas e inércia.':''),c=card(name);
+ let t='',msgs=[{role:'user',content:ask}];
+ try{
+  for(let i=0;i<4;i++){
+   const r=await sample(msgs,{cache:false,onText:({text})=>$('status').textContent='Escrevendo o jogo… '+(t.length+text.length)+' letras'});
+   t+=r.text.replace(/```(html)?\n?/g,'');
+   if(!r.truncated)break;
+   msgs=[{role:'user',content:ask},{role:'assistant',content:t},{role:'user',content:'Continue exatamente de onde parou, sem repetir nada e sem comentários.'}]}
+  const a=t.search(/<!doctype|<html/i),b=t.lastIndexOf('</html>');
+  if(a<0||b<0)throw{code:'incompleto'};
+  c.done('Jogo escrito.');show(t.slice(a,b+7));save()
+ }catch(e){c.fail();throw e}}
+async function work(job){
+ await ready;
+ if(!sample){$('status').textContent='A IA não está disponível aqui. Abra o app pelo Claude, com sua conta.';return}
+ if(!dev&&used>=LIMIT){$('status').textContent='Suas fichas acabaram.';return}
+ $('go').disabled=$('fix').disabled=$('bug').disabled=true;
+ $('status').textContent='A equipe está trabalhando. Pode levar alguns minutos.';$('status').scrollIntoView({block:'center'});
+ try{await job();$('status').textContent='Jogo pronto. Toque nele pra jogar.';
+  if(!dev){used++;try{localStorage.setItem('fichas',used)}catch(e){}paint()}}
+ catch(e){$('status').textContent=e.code==='rate_limited'?'Limite de uso atingido. Espere um pouco e tente de novo.':e.code==='incompleto'?'O jogo veio incompleto. Tente uma ideia mais simples.':'Não deu certo ('+(e.code||e.message)+'). Toque no botão pra tentar de novo.'}
+ $('go').disabled=$('fix').disabled=$('bug').disabled=false}
+$('go').onclick=()=>{
+ const idea=$('idea').value.trim();
+ if(!idea){$('status').textContent='Escreva a ideia do jogo primeiro.';return}
+ work(async()=>{
+  $('log').textContent='';title=idea;$('play').hidden=true;
+  const picked=[...document.querySelectorAll('#team input:checked')].map(c=>c.value);
+  const plans=await Promise.all(picked.map(async n=>{
+   try{const r=await run(n,'Você é '+n+' experiente. Ideia de jogo 2D: '+idea+'\n'+AGENTS[n]+' Responda em português, em até 100 palavras, simples de programar.');
+   return n+': '+r.text}catch(e){return ''}}));
+  await program('Programador','Você é um programador de jogos super experiente. Crie o jogo: '+idea+'\nPlano da equipe:\n'+plans.join('\n'))})};
+const rewrite=(name,ask)=>work(()=>program(name,ask+'\nCódigo atual:\n'+code));
+$('fix').onclick=()=>{const c=$('change').value.trim();if(c)rewrite('Programador (ajuste)','Altere este jogo: '+c)};
+$('bug').onclick=()=>rewrite('Testador','Corrija este erro do jogo: '+error);
+try{const s=localStorage.getItem('jogo');if(s)show(s)}catch(e){}
+</script>
+</body>
+</html>
